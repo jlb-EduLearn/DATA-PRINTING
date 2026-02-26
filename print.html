@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="light">
+    <title>iTECHLAB | Printing Terminal Light</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-light: #eef2ff;
+            --success: #10b981;
+            --danger: #ef4444;
+            --bg: #f8fafc; 
+            --card: #ffffff;
+            --text-main: #1e293b;
+            --text-dim: #64748b;
+            --border: #e2e8f0;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
+
+        body { 
+            background: var(--bg); 
+            color: var(--text-main); 
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .layout-wrapper {
+            max-width: 1400px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: 420px 1fr;
+            gap: 25px;
+        }
+
+        /* --- SIDEBAR: GRID EDITOR SYSTEM --- */
+        .sidebar { display: flex; flex-direction: column; gap: 20px; }
+
+        .white-panel {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 24px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+        }
+
+        .panel-header {
+            font-size: 0.75rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--primary);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .badge {
+            background: var(--primary-light);
+            color: var(--primary);
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 0.65rem;
+            font-weight: 700;
+        }
+
+        .editor-grid { 
+            display: grid; 
+            grid-template-columns: repeat(3, 1fr); 
+            gap: 12px; 
+        }
+        
+        .control-item { display: flex; flex-direction: column; gap: 6px; }
+        .control-item label { font-size: 0.6rem; font-weight: 800; color: var(--text-dim); }
+        .control-item input {
+            background: #fff;
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            padding: 10px;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            outline: none;
+            transition: all 0.2s;
+            width: 100%;
+        }
+        .control-item input:focus { 
+            border-color: var(--primary); 
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        .switch-container {
+            grid-column: span 3;
+            margin-top: 10px;
+            padding: 12px;
+            background: var(--bg);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* --- OPERATIONS VIEW --- */
+        .main-view { display: flex; flex-direction: column; gap: 20px; }
+
+        .search-bar {
+            background: var(--card);
+            border: 1px solid var(--border);
+            padding: 16px 24px;
+            border-radius: 24px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.02);
+        }
+
+        #globalSearch {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: var(--text-main);
+            font-size: 1.1rem;
+            outline: none;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            padding-bottom: 8px;
+        }
+        .tab-pill {
+            padding: 10px 22px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 50px;
+            color: var(--text-dim);
+            font-size: 0.75rem;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: 0.3s;
+        }
+        .tab-pill.active { background: var(--primary); color: white; border-color: var(--primary); }
+
+        .data-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 20px;
+        }
+
+        .participant-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            padding: 24px;
+            border-radius: 24px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transition: 0.3s;
+        }
+        .participant-card:hover { transform: translateY(-4px); border-color: var(--primary); box-shadow: 0 12px 20px rgba(0,0,0,0.05); }
+        
+        /* Checkbox Styling */
+        .select-cb {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            accent-color: var(--primary);
+        }
+
+        .p-info { flex-grow: 1; }
+        .p-info h4 { font-size: 1.1rem; color: var(--text-main); margin-bottom: 4px; letter-spacing: -0.01em; }
+        .p-info p { font-size: 0.75rem; color: var(--primary); font-weight: 700; text-transform: uppercase; }
+
+        .btn-action {
+            padding: 12px 20px;
+            border-radius: 16px;
+            border: none;
+            cursor: pointer;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.2s;
+        }
+        .btn-print { background: var(--success); color: white; width: 50px; height: 50px; font-size: 1.3rem;}
+        .btn-bulk { background: var(--primary); color: white; width: auto; font-size: 0.85rem; }
+        .btn-selected { background: #4f46e5; color: white; border: 2px solid transparent; }
+        .btn-selected:hover { background: #4338ca; }
+
+        /* --- PRINT ENGINE --- */
+        #bulk-container { display: none; }
+        .cert-page { position: relative; width: 1056px; height: 816px; background: white; page-break-after: always; overflow: hidden; }
+        .print-text { position: absolute; color: #000; transform: translate(-50%, -50%); text-align: center; }
+
+        @media print {
+            body { padding: 0; background: white !important; }
+            .layout-wrapper { display: none !important; }
+            #bulk-container { display: block !important; }
+            @page { size: landscape; margin: 0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="layout-wrapper">
+        <div class="sidebar">
+            <div class="white-panel">
+                <div class="panel-header">
+                    <span>🎯 Name Layout</span>
+                    <span class="badge">Layer 01</span>
+                </div>
+                <div class="editor-grid">
+                    <div class="control-item"><label>TOP (%)</label><input type="number" id="nameTop" value="45" oninput="saveLayout()"></div>
+                    <div class="control-item"><label>LEFT (%)</label><input type="number" id="nameLeft" value="50" oninput="saveLayout()"></div>
+                    <div class="control-item"><label>SIZE (PX)</label><input type="number" id="nameSize" value="72" oninput="saveLayout()"></div>
+                    <div class="switch-container">
+                        <span>Heavy Typography (Bold)</span>
+                        <input type="checkbox" id="nameBold" onchange="saveLayout()" checked>
+                    </div>
+                </div>
+            </div>
+
+            <div class="white-panel">
+                <div class="panel-header">
+                    <span>🏷️ Category Layout</span>
+                    <span class="badge">Layer 02</span>
+                </div>
+                <div class="editor-grid">
+                    <div class="control-item"><label>TOP (%)</label><input type="number" id="wsTop" value="80" oninput="saveLayout()"></div>
+                    <div class="control-item"><label>LEFT (%)</label><input type="number" id="wsLeft" value="80" oninput="saveLayout()"></div>
+                    <div class="control-item"><label>SIZE (PX)</label><input type="number" id="wsSize" value="28" oninput="saveLayout()"></div>
+                    
+                    <div class="switch-container">
+                        <span>Heavy Typography (Bold)</span>
+                        <input type="checkbox" id="wsBold" onchange="saveLayout()">
+                    </div>
+                    
+                    <div class="switch-container" style="margin-top: 5px; background: #f0fdf4; border-color: #bcf0da;">
+                        <span style="color: #166534;">Show Category in Print</span>
+                        <input type="checkbox" id="wsVisible" onchange="saveLayout()" checked>
+                    </div>
+                </div>
+            </div>
+
+            <div class="white-panel" style="background: #fffafa;">
+                <div class="panel-header" style="color: var(--danger);">⚙️ System Admin</div>
+                <button class="tab-pill" style="width:100%; margin-bottom:12px; border-radius: 14px; background: white; border: 1px solid var(--border);" onclick="resetLayout()">Factory Reset Layout</button>
+                <button class="tab-pill" style="width:100%; border-color: var(--danger); color: var(--danger); border-radius: 14px; background: white; border: 1px solid var(--danger);" onclick="localStorage.clear(); location.reload();">Purge System Cache</button>
+            </div>
+        </div>
+
+        <div class="main-view">
+            <div class="search-bar">
+                <input type="text" id="globalSearch" placeholder="Search participant stream..." onkeyup="handleSearch()">
+                <div style="display: flex; gap: 10px; align-items: center;">
+                    <span id="recordCount" style="font-size: 0.75rem; font-weight: 700; color: var(--text-dim); background: var(--bg); padding: 8px 12px; border-radius: 10px;">0 Records</span>
+                    <button class="btn-action btn-bulk" onclick="fetchLiveData()" id="syncBtn">🔄 SYNC</button>
+                    <button class="btn-action btn-selected" onclick="printSelected()" id="printSelectedBtn">✅ PRINT SELECTED (0)</button>
+                    <button class="btn-action btn-bulk" onclick="bulkPrint()">🚀 PRINT CATEGORY</button>
+                </div>
+            </div>
+
+            <div class="nav-tabs">
+                <button class="tab-pill active" id="btnAll" onclick="filterWS('All', this)">ALL CATEGORIES</button>
+                <button class="tab-pill" onclick="filterWS('Drone Workshop', this)">DRONE</button>
+                <button class="tab-pill" onclick="filterWS('VR Workshop', this)">VR</button>
+                <button class="tab-pill" onclick="filterWS('Bambu Workshop', this)">BAMBU</button>
+                <button class="tab-pill" onclick="filterWS('Arduino Q Workshop', this)">ARDUINO Q</button>
+                <button class="tab-pill" onclick="filterWS('Arduino Beginner', this)">BEGINNER</button>
+                <button class="tab-pill" onclick="filterWS('Arduino Advance', this)">ADVANCED</button>
+            </div>
+
+            <div id="listContainer" class="data-grid"></div>
+        </div>
+    </div>
+
+    <div id="bulk-container"></div>
+
+    <script>
+        const sheetUrl = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSCsXL7VQKdhELkokWG3wwG2RnXB32LMy75-WdVKGF-B_xbDDo4yn_w1RJkc76E5a_URpt91nVKNUt_/pub?output=csv';
+        let participants = [];
+        let selectedIndices = new Set();
+        let currentFilter = 'All';
+        let filteredData = [];
+
+        const defaults = { 
+            nameTop: 45, nameLeft: 50, nameSize: 72, nameBold: true, 
+            wsTop: 80, wsLeft: 80, wsSize: 28, wsBold: false,
+            wsVisible: true
+        };
+
+        window.onload = () => {
+            const saved = localStorage.getItem('certLayout');
+            if (saved) applyConfig(JSON.parse(saved));
+            else applyConfig(defaults);
+            fetchLiveData();
+        };
+
+        async function fetchLiveData() {
+            const syncBtn = document.getElementById('syncBtn');
+            syncBtn.innerText = "⌛ SYNCING...";
+            try {
+                const response = await fetch(sheetUrl);
+                const text = await response.text();
+                const rows = text.split('\n').slice(1);
+                participants = rows.map((r, index) => {
+                    const c = r.split(',');
+                    return { 
+                        id: index, // unique ID for selection
+                        name: c[1]?.replace(/"/g, '').trim().toUpperCase(), 
+                        workshop: c[2]?.replace(/"/g, '').trim() 
+                    };
+                }).filter(p => p.name && p.name !== ""); 
+
+                selectedIndices.clear();
+                updateSelectionUI();
+                handleSearch();
+                syncBtn.innerText = "🔄 SYNC";
+            } catch (e) { 
+                console.error(e);
+                syncBtn.innerText = "❌ ERROR";
+            }
+        }
+
+        function toggleSelection(id) {
+            if (selectedIndices.has(id)) {
+                selectedIndices.delete(id);
+            } else {
+                selectedIndices.add(id);
+            }
+            updateSelectionUI();
+        }
+
+        function updateSelectionUI() {
+            const btn = document.getElementById('printSelectedBtn');
+            btn.innerText = `✅ PRINT SELECTED (${selectedIndices.size})`;
+        }
+
+        function printSelected() {
+            if (selectedIndices.size === 0) {
+                alert("Please select at least one participant.");
+                return;
+            }
+            const listToPrint = participants.filter(p => selectedIndices.has(p.id));
+            prepareBulk(listToPrint);
+            window.print();
+        }
+
+        function saveLayout() {
+            const config = {
+                nameTop: document.getElementById('nameTop').value,
+                nameLeft: document.getElementById('nameLeft').value,
+                nameSize: document.getElementById('nameSize').value,
+                nameBold: document.getElementById('nameBold').checked,
+                wsTop: document.getElementById('wsTop').value,
+                wsLeft: document.getElementById('wsLeft').value,
+                wsSize: document.getElementById('wsSize').value,
+                wsBold: document.getElementById('wsBold').checked,
+                wsVisible: document.getElementById('wsVisible').checked
+            };
+            localStorage.setItem('certLayout', JSON.stringify(config));
+        }
+
+        function applyConfig(c) {
+            Object.keys(c).forEach(k => {
+                const el = document.getElementById(k);
+                if (el) {
+                    if (el.type === 'checkbox') el.checked = c[k];
+                    else el.value = c[k];
+                }
+            });
+        }
+
+        function resetLayout() { 
+            if(confirm("Confirm Factory Reset?")) { 
+                applyConfig(defaults); 
+                saveLayout(); 
+            } 
+        }
+
+        function handleSearch() {
+            const q = document.getElementById('globalSearch').value.toUpperCase();
+            filteredData = participants.filter(p => 
+                p.name.includes(q) && (currentFilter === 'All' || p.workshop === currentFilter)
+            );
+            document.getElementById('recordCount').innerText = `${filteredData.length} Records`;
+            render();
+        }
+
+        function render() {
+            document.getElementById('listContainer').innerHTML = filteredData.map(p => `
+                <div class="participant-card">
+                    <input type="checkbox" class="select-cb" 
+                           ${selectedIndices.has(p.id) ? 'checked' : ''} 
+                           onclick="toggleSelection(${p.id})">
+                    <div class="p-info">
+                        <h4>${p.name}</h4>
+                        <p>${p.workshop}</p>
+                    </div>
+                    <button class="btn-action btn-print" onclick="singlePrint('${p.name}','${p.workshop}')">🖨️</button>
+                </div>
+            `).join('');
+        }
+
+        function filterWS(ws, btn) {
+            currentFilter = ws;
+            document.querySelectorAll('.tab-pill').forEach(t => t.classList.remove('active'));
+            btn.classList.add('active');
+            handleSearch();
+        }
+
+        function singlePrint(n, w) { prepareBulk([{name:n, workshop:w}]); window.print(); }
+        function bulkPrint() { if(!filteredData.length) return; prepareBulk(filteredData); window.print(); }
+
+        function prepareBulk(list) {
+            const c = JSON.parse(localStorage.getItem('certLayout')) || defaults;
+            document.getElementById('bulk-container').innerHTML = list.map(p => `
+                <div class="cert-page">
+                    <div class="print-text" style="
+                        top:${c.nameTop}%; 
+                        left:${c.nameLeft}%; 
+                        font-size:${c.nameSize}px; 
+                        font-weight:${c.nameBold ? '800' : '400'}; 
+                        width:90%;">
+                        ${p.name}
+                    </div>
+                    
+                    ${c.wsVisible ? `
+                    <div class="print-text" style="
+                        top:${c.wsTop}%; 
+                        left:${c.wsLeft}%; 
+                        font-size:${c.wsSize}px; 
+                        font-weight:${c.wsBold ? '700' : '400'}; 
+                        width:90%;">
+                        ${p.workshop}
+                    </div>
+                    ` : ''}
+                </div>
+            `).join('');
+        }
+    </script>
+</body>
+</html>
